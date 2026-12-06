@@ -1,0 +1,17 @@
+# Compiled output
+build/
+out/
+bin/
+*.class
+
+# IDE settings
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+nbproject/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
