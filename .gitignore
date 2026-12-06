@@ -4,6 +4,10 @@ out/
 bin/
 *.class
 
+# Local player save files
+/ecoquest-save.dat
+/ecoquest-save.dat.tmp-*
+
 # IDE settings
 .idea/
 *.iml
