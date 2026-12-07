@@ -3,85 +3,88 @@ package ui.components;
 import utilities.EcoTheme;
 
 import javax.swing.JButton;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
-import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Insets;
 import java.awt.RenderingHints;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
 /**
- * Factory/helpers for styled Swing buttons so screens stay visually consistent.
+ * Flat, rounded button used across the EcoQuest menus.
  */
-public final class EcoButton {
+public class EcoButton extends JButton {
+    public enum Style { PRIMARY, SECONDARY, DANGER, GOLD }
 
-    private EcoButton() {
+    private final Style style;
+
+    public EcoButton(String text) {
+        this(text, Style.PRIMARY);
     }
 
-    public static JButton primary(String text) {
-        return create(text, EcoTheme.FOREST, Color.WHITE, EcoTheme.FOREST_DARK);
+    public EcoButton(String text, Style style) {
+        super(text);
+        this.style = style;
+        setFont(new Font("Segoe UI", Font.BOLD, 16));
+        setForeground(Color.WHITE);
+        setFocusPainted(false);
+        setBorderPainted(false);
+        setContentAreaFilled(false);
+        setOpaque(false);
+        setRolloverEnabled(true);
+        setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
-    public static JButton secondary(String text) {
-        return create(text, EcoTheme.MOSS, EcoTheme.FOREST_DARK, new Color(186, 216, 181));
+    @Override
+    protected void paintComponent(Graphics g0) {
+        Graphics2D g = (Graphics2D) g0.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        int w = getWidth();
+        int h = getHeight();
+        int arc = 18;
+
+        Color base = baseColor();
+        boolean hover = getModel().isRollover() && isEnabled();
+        boolean pressed = getModel().isPressed() && isEnabled();
+        if (!isEnabled()) base = new Color(150, 160, 150);
+        else if (pressed) base = base.darker();
+        else if (hover) base = base.brighter();
+
+        g.setColor(new Color(0, 0, 0, 40));
+        g.fillRoundRect(2, 4, w - 4, h - 4, arc, arc);
+
+        g.setColor(base);
+        g.fillRoundRect(0, 0, w - 2, h - 4, arc, arc);
+
+        if (hover && isEnabled()) {
+            g.setColor(new Color(255, 255, 255, 45));
+            g.fillRoundRect(4, 3, w - 10, h / 2 - 2, arc, arc);
+        }
+
+        g.setColor(base.darker());
+        g.setStroke(new BasicStroke(1.4f));
+        g.drawRoundRect(0, 0, w - 2, h - 4, arc, arc);
+
+        g.setFont(getFont());
+        g.setColor(isEnabled() ? getForeground() : new Color(245, 245, 245));
+        java.awt.FontMetrics fm = g.getFontMetrics();
+        String text = getText();
+        int tx = w / 2 - fm.stringWidth(text) / 2;
+        int ty = (h - 4) / 2 + fm.getAscent() / 2 - 1;
+        g.drawString(text, tx, ty);
+        g.dispose();
     }
 
-    public static JButton danger(String text) {
-        return create(text, new Color(194, 88, 72), Color.WHITE, new Color(160, 60, 48));
-    }
-
-    public static JButton ghost(String text) {
-        JButton button = create(text, new Color(255, 255, 255, 210), EcoTheme.FOREST_DARK, new Color(210, 225, 210));
-        return button;
-    }
-
-    private static JButton create(String text, Color bg, Color fg, Color hoverBg) {
-        JButton button = new JButton(text) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                Color fill = getModel().isPressed() ? hoverBg.darker()
-                        : (getModel().isRollover() ? hoverBg : bg);
-                if (!isEnabled()) {
-                    fill = new Color(205, 212, 205);
-                }
-                g2.setColor(fill);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        button.setFont(EcoTheme.BUTTON_FONT);
-        button.setForeground(fg);
-        button.setBackground(bg);
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setContentAreaFilled(false);
-        button.setOpaque(false);
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.setMargin(new Insets(10, 18, 10, 18));
-        button.setPreferredSize(new Dimension(Math.max(140, button.getPreferredSize().width + 24), 42));
-        button.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                button.repaint();
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                button.repaint();
-            }
-        });
-        return button;
-    }
-
-    public static void styleAsCardAction(JButton button) {
-        button.setFont(EcoTheme.SMALL_FONT);
-        button.setPreferredSize(new Dimension(120, 36));
+    private Color baseColor() {
+        switch (style) {
+            case SECONDARY: return EcoTheme.FOREST;
+            case DANGER: return EcoTheme.DANGER;
+            case GOLD: return new Color(200, 156, 58);
+            case PRIMARY:
+            default: return new Color(64, 132, 86);
+        }
     }
 }
