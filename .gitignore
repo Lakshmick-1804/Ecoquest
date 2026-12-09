@@ -1,5 +1,6 @@
 # Compiled output
 build/
+dist/
 out/
 bin/
 *.class
@@ -15,3 +16,6 @@ nbproject/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local save data
+saves/

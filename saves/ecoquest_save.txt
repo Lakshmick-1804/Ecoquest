@@ -1,8 +1,0 @@
-player.name=lakshmi
-player.ecoPoints=559
-player.levelsCompleted=1
-progress.unlockedLevel=2
-progress.completedLevels=1
-settings.showMinimap=true
-settings.showHints=true
-achievements=first_steps,river_guardian,high_scorer,pristine
