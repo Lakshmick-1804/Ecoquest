@@ -9,7 +9,6 @@ import utilities.EcoTheme;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -93,10 +92,7 @@ public class MissionResultsScreen extends BaseScreen {
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
-        super.paintComponent(g0);
-        Graphics2D g = (Graphics2D) g0.create();
-
+    protected void paintDesign(Graphics2D g) {
         drawTitle(g, "Mission Results", 60, 80, EcoTheme.H1, EcoTheme.FOREST_DARK);
 
         drawCard(g, 100, 104, 800, 478);
@@ -105,7 +101,6 @@ public class MissionResultsScreen extends BaseScreen {
             g.setFont(EcoTheme.BODY);
             g.setColor(EcoTheme.MUTED);
             g.drawString("No mission has been completed yet.", 140, 180);
-            g.dispose();
             return;
         }
 
@@ -158,8 +153,6 @@ public class MissionResultsScreen extends BaseScreen {
         String total = "Total eco-points: " + frame.getSession().getProfile().getTotalEcoPoints();
         FontMetrics fm = g.getFontMetrics();
         g.drawString(total, 880 - fm.stringWidth(total), 574);
-
-        g.dispose();
     }
 
     private void drawStatBox(Graphics2D g, int x, int y, int w, int h, String label, String value) {

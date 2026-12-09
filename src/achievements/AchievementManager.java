@@ -27,8 +27,8 @@ public class AchievementManager {
         add(new Achievement(FIRST_STEPS, "First Steps", "Complete your first mission."));
         add(new Achievement(RIVER_GUARDIAN, "River Guardian", "Complete River Rescue."));
         add(new Achievement(FOREST_FRIEND, "Forest Friend", "Complete Forest Guardian."));
-        add(new Achievement(PLASTIC_FREE, "Plastic-Free Hero", "Complete Plastic-Free Planet."));
-        add(new Achievement(WATER_WARRIOR, "Water Warrior", "Complete Water Warriors."));
+        add(new Achievement(PLASTIC_FREE, "Coastal Guardian", "Complete Coastal Guardians."));
+        add(new Achievement(WATER_WARRIOR, "Energy Hero", "Complete Energy Guardians."));
         add(new Achievement(ECO_CHAMPION, "Eco Champion", "Complete all four environments."));
         add(new Achievement(HIGH_SCORER, "Eco Legend", "Earn 300 or more points in a single mission."));
         add(new Achievement(PRISTINE, "Pristine Performance", "Finish a mission at full health."));

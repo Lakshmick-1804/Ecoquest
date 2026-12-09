@@ -3,9 +3,8 @@ package ui.screens;
 import game.GamePanel;
 import levels.EnvironmentLevel;
 import missions.MissionResult;
+import missions.MissionState;
 import ui.EcoQuestFrame;
-
-import java.awt.Graphics;
 
 /**
  * Hosts the live game panel inside the screen stack.
@@ -21,7 +20,7 @@ public class GameplayScreen extends BaseScreen implements GamePanel.Listener {
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
+    protected void paintDesign(java.awt.Graphics2D g) {
         // GamePanel paints the full viewport.
     }
 
@@ -33,6 +32,22 @@ public class GameplayScreen extends BaseScreen implements GamePanel.Listener {
         gamePanel.stopLoop();
     }
 
+    public void clearMission() {
+        gamePanel.clearMission();
+    }
+
+    public boolean isTimerRunning() {
+        return gamePanel.isTimerRunning();
+    }
+
+    public int getTimeRemainingSeconds() {
+        return gamePanel.getTimeRemainingSeconds();
+    }
+
+    public MissionState getMission() {
+        return gamePanel.getMission();
+    }
+
     @Override
     public void onMissionEnded(EnvironmentLevel level, MissionResult result) {
         frame.handleMissionEnd(level, result);
@@ -40,7 +55,7 @@ public class GameplayScreen extends BaseScreen implements GamePanel.Listener {
 
     @Override
     public void onRestart() {
-        frame.restartLevel();
+        frame.restartGameplayDirect();
     }
 
     @Override

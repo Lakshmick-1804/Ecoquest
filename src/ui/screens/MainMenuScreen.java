@@ -10,7 +10,6 @@ import javax.swing.SwingWorker;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -40,8 +39,18 @@ public class MainMenuScreen extends BaseScreen {
         });
         add(play);
 
+        EcoButton howToPlay = new EcoButton("How to Play", EcoButton.Style.SECONDARY);
+        howToPlay.setBounds(x, y + (h + gap), w, h);
+        howToPlay.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                frame.showScreen("howto");
+            }
+        });
+        add(howToPlay);
+
         EcoButton achievements = new EcoButton("Achievements", EcoButton.Style.SECONDARY);
-        achievements.setBounds(x, y + (h + gap), w, h);
+        achievements.setBounds(x, y + 2 * (h + gap), w, h);
         achievements.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -51,7 +60,7 @@ public class MainMenuScreen extends BaseScreen {
         add(achievements);
 
         EcoButton settings = new EcoButton("Settings", EcoButton.Style.SECONDARY);
-        settings.setBounds(x, y + 2 * (h + gap), w, h);
+        settings.setBounds(x, y + 3 * (h + gap), w, h);
         settings.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -61,7 +70,7 @@ public class MainMenuScreen extends BaseScreen {
         add(settings);
 
         EcoButton save = new EcoButton("Save Progress", EcoButton.Style.GOLD);
-        save.setBounds(x, y + 3 * (h + gap), 153, h);
+        save.setBounds(x, y + 4 * (h + gap), 153, h);
         save.setFont(new Font("Segoe UI", Font.BOLD, 14));
         save.addActionListener(new ActionListener() {
             @Override
@@ -83,7 +92,7 @@ public class MainMenuScreen extends BaseScreen {
                             ok = false;
                         }
                         status.setForeground(ok ? new Color(40, 112, 60) : EcoTheme.DANGER);
-                        status.setText(ok ? "Progress saved to saves/ecoquest_save.txt" : "Could not save progress.");
+                        status.setText(ok ? "Progress saved for this player." : "Could not save progress.");
                     }
                 }.execute();
             }
@@ -91,31 +100,33 @@ public class MainMenuScreen extends BaseScreen {
         add(save);
 
         EcoButton load = new EcoButton("Load Progress", EcoButton.Style.GOLD);
-        load.setBounds(x + 167, y + 3 * (h + gap), 153, h);
+        load.setBounds(x + 167, y + 4 * (h + gap), 153, h);
         load.setFont(new Font("Segoe UI", Font.BOLD, 14));
         load.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 boolean ok = frame.loadProgress();
                 status.setForeground(ok ? new Color(40, 112, 60) : EcoTheme.DANGER);
-                status.setText(ok ? "Progress loaded." : "No save file found.");
+                status.setText(ok ? "Progress loaded for " + frame.getSession().getProfile().getName() + "."
+                        : frame.getSession().hadLoadError()
+                        ? "Saved progress could not be read. A backup was kept." : "No save file found.");
                 repaint();
             }
         });
         add(load);
 
         EcoButton quit = new EcoButton("Quit", EcoButton.Style.DANGER);
-        quit.setBounds(x, y + 4 * (h + gap), w, h);
+        quit.setBounds(x, y + 5 * (h + gap), w, h);
         quit.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                System.exit(0);
+                frame.exitGame();
             }
         });
         add(quit);
 
         status = new JLabel(" ");
-        status.setBounds(x, y + 5 * (h + gap) + 6, 340, 24);
+        status.setBounds(x, y + 6 * (h + gap) + 6, 340, 24);
         status.setFont(EcoTheme.SMALL);
         status.setForeground(new Color(40, 112, 60));
         add(status);
@@ -128,10 +139,7 @@ public class MainMenuScreen extends BaseScreen {
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
-        super.paintComponent(g0);
-        Graphics2D g = (Graphics2D) g0.create();
-
+    protected void paintDesign(Graphics2D g) {
         drawTitle(g, "EcoQuest", 60, 96, EcoTheme.TITLE, new Color(30, 84, 52));
         g.setFont(new Font("Georgia", Font.ITALIC, 17));
         g.setColor(new Color(46, 92, 58));
@@ -190,8 +198,6 @@ public class MainMenuScreen extends BaseScreen {
         drawChip(g, "WASD Move", 60, 614, new Color(52, 120, 74));
         drawChip(g, "E Interact", 188, 614, new Color(52, 120, 74));
         drawChip(g, "I Inventory", 316, 614, new Color(52, 120, 74));
-
-        g.dispose();
     }
 
     private void drawStat(Graphics2D g, String label, String value, int x, int y) {

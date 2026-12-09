@@ -4,6 +4,8 @@ import missions.MissionObjective;
 import missions.MissionState;
 import objects.CollectibleItem;
 import objects.DepositStation;
+import objects.GameObject;
+import player.Inventory;
 import world.GameMap;
 import world.TileType;
 
@@ -39,6 +41,25 @@ public abstract class EnvironmentLevel {
     /** Hook for level-specific collection rules. Return true if handled. */
     public boolean handleCollect(CollectibleItem item, MissionState mission, player.Inventory inventory) {
         return false;
+    }
+
+    /** Hook for level-specific interactive objects. Return true if handled. */
+    public boolean handleCustomInteraction(GameObject object, MissionState mission, Inventory inventory) {
+        return false;
+    }
+
+    /** Called once per mission second for level-specific simulations. */
+    public void onSecond(MissionState mission, Inventory inventory) {
+    }
+
+    /** Label for the mission health bar. */
+    public String getHealthLabel() {
+        return "HEALTH";
+    }
+
+    /** Optional extra status text shown in the HUD. Empty means nothing extra is drawn. */
+    public String getStatusLine(MissionState mission, Inventory inventory) {
+        return "";
     }
 
     protected void addBorderWalls(GameMap map, TileType type) {

@@ -47,6 +47,19 @@ public class GameEngine {
         mission.setMessage(level.getDescription());
     }
 
+    public void clearMission() {
+        level = null;
+        map = null;
+        profile = null;
+        player = null;
+        mission = null;
+        inventory = null;
+        paused = false;
+        inventoryOpen = false;
+        lastResult = null;
+        prompt = "";
+    }
+
     public void update(InputHandler input, int viewW, int viewH) {
         if (level == null || mission == null || player == null) return;
 
@@ -106,6 +119,10 @@ public class GameEngine {
     public void tickSecond() {
         if (mission == null || paused || inventoryOpen || mission.isCompleted() || mission.isFailed()) return;
         mission.tickSecond();
+        if (!mission.isFailed() && !mission.isCompleted() && level != null) {
+            level.onSecond(mission, inventory);
+            mission.checkCompletion();
+        }
         if (mission.isFailed() || mission.isCompleted()) {
             finalizeResult();
         }
@@ -169,13 +186,19 @@ public class GameEngine {
         }
     }
 
+    public void interactCustom(GameObject object) {
+        if (level == null || mission == null) return;
+        boolean handled = level.handleCustomInteraction(object, mission, inventory);
+        if (!handled) {
+            mission.setMessage("Nothing to do here right now.");
+        }
+    }
+
     private void finalizeResult() {
         if (lastResult != null || mission == null) return;
         lastResult = mission.toResult();
-        if (profile != null) {
-            profile.addEcoPoints(lastResult.getEcoPointsEarned());
-            if (lastResult.isWon()) profile.markLevelCompleted();
-        }
+        // Eco points, scores and completion are applied centrally by GameSession
+        // when the mission result reaches the frame, for every game type.
     }
 
     public MissionResult getLastResult() {

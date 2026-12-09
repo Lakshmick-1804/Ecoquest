@@ -5,7 +5,9 @@ import levels.EnvironmentLevel;
 import missions.MissionObjective;
 import missions.MissionResult;
 import missions.MissionState;
+import objects.DepositStation;
 import objects.GameObject;
+import objects.WasteCategory;
 import player.Inventory;
 import player.InventoryItem;
 import utilities.EcoTheme;
@@ -61,6 +63,7 @@ public class GamePanel extends JPanel {
     public void start(EnvironmentLevel level) {
         this.currentLevel = level;
         this.resultReported = false;
+        loop.stop();
         engine.startLevel(level, session.getProfile());
         loop.start();
         SwingUtilities.invokeLater(new Runnable() {
@@ -73,6 +76,26 @@ public class GamePanel extends JPanel {
 
     public void stopLoop() {
         loop.stop();
+    }
+
+    public void clearMission() {
+        stopLoop();
+        engine.clearMission();
+        currentLevel = null;
+        resultReported = false;
+    }
+
+    public boolean isTimerRunning() {
+        return loop.isRunning();
+    }
+
+    public int getTimeRemainingSeconds() {
+        MissionState mission = engine.getMission();
+        return mission == null ? -1 : mission.getTimeRemainingSeconds();
+    }
+
+    public MissionState getMission() {
+        return engine.getMission();
     }
 
     public void tickFrame() {
@@ -179,22 +202,32 @@ public class GamePanel extends JPanel {
         // Health
         int hx = 20;
         int hy = 72;
+        String healthLabel = engine.getLevel() == null ? "HEALTH" : engine.getLevel().getHealthLabel();
         g.setFont(new Font("Segoe UI", Font.BOLD, 12));
         g.setColor(new Color(225, 240, 220));
-        g.drawString("HEALTH", hx, hy);
+        g.drawString(healthLabel, hx, hy);
+        int barX = hx + Math.max(62, g.getFontMetrics().stringWidth(healthLabel) + 10);
         g.setColor(new Color(0, 0, 0, 110));
-        g.fillRoundRect(hx + 62, hy - 12, 180, 15, 8, 8);
+        g.fillRoundRect(barX, hy - 12, 180, 15, 8, 8);
         int hp = Math.max(0, Math.min(100, mission.getHealth()));
         Color hpColor = hp > 55 ? new Color(104, 196, 108) : (hp > 25 ? new Color(230, 184, 82) : new Color(214, 86, 70));
         g.setColor(hpColor);
-        g.fillRoundRect(hx + 62, hy - 12, (int) (180 * (hp / 100.0)), 15, 8, 8);
+        g.fillRoundRect(barX, hy - 12, (int) (180 * (hp / 100.0)), 15, 8, 8);
         g.setColor(new Color(255, 255, 255, 160));
-        g.drawRoundRect(hx + 62, hy - 12, 180, 15, 8, 8);
+        g.drawRoundRect(barX, hy - 12, 180, 15, 8, 8);
 
         g.setFont(EcoTheme.SMALL);
         g.setColor(new Color(225, 240, 220));
         g.drawString("Mission Score: " + mission.getScore(), hx, hy + 22);
         g.drawString("Inventory: " + engine.getInventory().getUsedSpace() + "/" + engine.getInventory().getCapacity(), hx, hy + 41);
+        if (engine.getLevel() != null) {
+            String status = engine.getLevel().getStatusLine(mission, engine.getInventory());
+            if (status != null && !status.isEmpty()) {
+                g.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                g.setColor(new Color(186, 226, 178));
+                g.drawString(status, hx, hy + 60);
+            }
+        }
 
         drawObjectives(g, mission, h);
         drawMessage(g, mission, w, h);
@@ -219,7 +252,7 @@ public class GamePanel extends JPanel {
         int w = 330;
         int rowH = 26;
         int panelH = 44 + objectives.size() * rowH + 8;
-        int y = h - 58 - panelH;
+        int y = h - 98 - panelH;
 
         g.setColor(new Color(16, 42, 28, 205));
         g.fillRoundRect(x, y, w, panelH, 14, 14);
@@ -234,12 +267,24 @@ public class GamePanel extends JPanel {
         int rowY = y + 48;
         for (MissionObjective o : objectives) {
             boolean done = o.isComplete();
-            g.setColor(done ? new Color(124, 214, 138) : (o.isBonus() ? EcoTheme.GOLD : new Color(232, 240, 226)));
-            String mark = done ? "✓" : (o.isBonus() ? "★" : "•");
-            g.drawString(mark + " " + o.getDescription(), x + 16, rowY);
+            WasteCategory waste = WasteCategory.fromObjectiveId(o.getId());
+            Color rowColor = waste != null ? waste.getColor().brighter()
+                    : (done ? new Color(124, 214, 138)
+                    : (o.isBonus() ? EcoTheme.GOLD : new Color(232, 240, 226)));
+            g.setColor(rowColor);
+            if (done) {
+                g.setStroke(new BasicStroke(2f));
+                g.drawPolyline(new int[] {x + 15, x + 19, x + 25},
+                        new int[] {rowY - 5, rowY - 1, rowY - 9}, 3);
+                g.setStroke(new BasicStroke(1f));
+                g.drawString(o.getDescription(), x + 30, rowY);
+            } else {
+                String mark = o.isBonus() ? "*" : "-";
+                g.drawString(mark + " " + o.getDescription(), x + 16, rowY);
+            }
             String progress = o.getProgressText();
             FontMetrics fm = g.getFontMetrics();
-            g.setColor(done ? new Color(124, 214, 138) : new Color(200, 216, 194));
+            g.setColor(done ? new Color(124, 214, 138) : rowColor);
             g.drawString(progress, x + w - 16 - fm.stringWidth(progress), rowY);
             rowY += rowH;
         }
@@ -276,7 +321,7 @@ public class GamePanel extends JPanel {
         FontMetrics fm = g.getFontMetrics();
         int boxW = fm.stringWidth(prompt) + 44;
         int x = w / 2 - boxW / 2;
-        int y = h - 92;
+        int y = h - 78;
         g.setColor(new Color(20, 48, 32, 230));
         g.fillRoundRect(x, y, boxW, 34, 17, 17);
         g.setColor(new Color(124, 206, 132));
@@ -325,6 +370,16 @@ public class GamePanel extends JPanel {
             if (!obj.isActive()) continue;
             int px = ox + (int) (obj.getX() * scale);
             int py = oy + (int) (obj.getY() * scale);
+            if (obj instanceof DepositStation) {
+                WasteCategory waste = ((DepositStation) obj).getWasteCategory();
+                if (waste != null) {
+                    g.setColor(waste.getColor());
+                    g.fillRect(px - 1, py - 1, 5, 5);
+                    g.setColor(Color.WHITE);
+                    g.drawRect(px - 1, py - 1, 5, 5);
+                    continue;
+                }
+            }
             g.setColor(obj.isSolid() ? new Color(80, 160, 220) : new Color(242, 206, 92));
             g.fillRect(px, py, 3, 3);
         }
@@ -429,13 +484,16 @@ public class GamePanel extends JPanel {
     }
 
     private Color itemColor(String id) {
-        if ("trash".equals(id)) return new Color(142, 148, 150);
-        if ("plastic".equals(id)) return new Color(116, 194, 228);
-        if ("metal".equals(id)) return new Color(176, 184, 192);
+        WasteCategory waste = WasteCategory.fromItemId(id);
+        if (waste != null) return waste.getColor();
         if ("sapling".equals(id) || "seed".equals(id)) return new Color(124, 188, 96);
-        if ("water_can".equals(id)) return new Color(84, 158, 216);
+        if ("pine_seed".equals(id)) return new Color(56, 132, 72);
+        if ("oak_seed".equals(id)) return new Color(184, 142, 62);
+        if ("fern_seed".equals(id)) return new Color(76, 168, 142);
+        if ("branch".equals(id)) return new Color(142, 102, 62);
+        if ("water".equals(id) || "water_can".equals(id)) return new Color(84, 158, 216);
         if ("repair_kit".equals(id)) return new Color(222, 154, 74);
-        if ("tool".equals(id)) return new Color(214, 182, 84);
+        if ("tool".equals(id) || "orchid".equals(id)) return new Color(214, 182, 84);
         return new Color(140, 160, 140);
     }
 

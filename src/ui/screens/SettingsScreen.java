@@ -9,7 +9,6 @@ import javax.swing.JLabel;
 import javax.swing.SwingWorker;
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -98,10 +97,7 @@ public class SettingsScreen extends BaseScreen {
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
-        super.paintComponent(g0);
-        Graphics2D g = (Graphics2D) g0.create();
-
+    protected void paintDesign(Graphics2D g) {
         drawCard(g, 230, 140, 540, 400);
 
         drawTitle(g, "Settings", 270, 196, EcoTheme.H1, EcoTheme.FOREST_DARK);
@@ -122,7 +118,5 @@ public class SettingsScreen extends BaseScreen {
         g.setFont(EcoTheme.SMALL);
         g.setColor(EcoTheme.MUTED);
         g.drawString("Settings are stored with your save file.", 270, 486);
-
-        g.dispose();
     }
 }

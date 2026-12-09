@@ -9,7 +9,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -36,10 +35,7 @@ public class AchievementsScreen extends BaseScreen {
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
-        super.paintComponent(g0);
-        Graphics2D g = (Graphics2D) g0.create();
-
+    protected void paintDesign(Graphics2D g) {
         drawTitle(g, "Achievements", 60, 84, EcoTheme.H1, EcoTheme.FOREST_DARK);
         g.setFont(EcoTheme.BODY);
         g.setColor(EcoTheme.MUTED);
@@ -58,8 +54,6 @@ public class AchievementsScreen extends BaseScreen {
             int y = 180 + (i / 2) * 116;
             drawAchievement(g, a, x, y, 420, 104);
         }
-
-        g.dispose();
     }
 
     private void drawAchievement(Graphics2D g, Achievement a, int x, int y, int w, int h) {
@@ -77,10 +71,13 @@ public class AchievementsScreen extends BaseScreen {
         g.setColor(unlocked ? new Color(224, 184, 82) : new Color(172, 178, 168));
         g.fillOval(x + 18, y + 22, 54, 54);
         g.setColor(unlocked ? new Color(252, 244, 210) : new Color(224, 226, 220));
-        g.setFont(new Font("Segoe UI", Font.BOLD, 26));
-        String icon = unlocked ? "★" : "?";
-        FontMetrics fm = g.getFontMetrics();
-        g.drawString(icon, x + 18 + 27 - fm.stringWidth(icon) / 2, y + 22 + 37);
+        if (unlocked) {
+            drawStar(g, x + 45, y + 49, 13, 6);
+        } else {
+            g.setFont(new Font("Segoe UI", Font.BOLD, 24));
+            FontMetrics fm = g.getFontMetrics();
+            g.drawString("?", x + 18 + 27 - fm.stringWidth("?") / 2, y + 22 + 36);
+        }
 
         g.setColor(unlocked ? EcoTheme.FOREST_DARK : new Color(110, 118, 108));
         g.setFont(EcoTheme.H2);
@@ -98,5 +95,17 @@ public class AchievementsScreen extends BaseScreen {
         g.fillRoundRect(x + w - badgeW - 16, y + 20, badgeW, 22, 11, 11);
         g.setColor(unlocked ? new Color(52, 118, 68) : new Color(132, 138, 128));
         g.drawString(status, x + w - badgeW - 16 + 10, y + 35);
+    }
+
+    private void drawStar(Graphics2D g, int cx, int cy, int outerR, int innerR) {
+        int[] xs = new int[10];
+        int[] ys = new int[10];
+        for (int i = 0; i < 10; i++) {
+            double angle = -Math.PI / 2 + i * Math.PI / 5;
+            int r = (i % 2 == 0) ? outerR : innerR;
+            xs[i] = cx + (int) Math.round(Math.cos(angle) * r);
+            ys[i] = cy + (int) Math.round(Math.sin(angle) * r);
+        }
+        g.fillPolygon(xs, ys, 10);
     }
 }

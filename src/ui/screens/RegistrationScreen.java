@@ -9,13 +9,12 @@ import javax.swing.JLabel;
 import javax.swing.JTextField;
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 /**
- * Player registration screen.
+ * Player registration / profile selection screen.
  */
 public class RegistrationScreen extends BaseScreen {
     private final JTextField nameField;
@@ -55,11 +54,23 @@ public class RegistrationScreen extends BaseScreen {
             public void actionPerformed(ActionEvent e) {
                 String name = nameField.getText() == null ? "" : nameField.getText().trim();
                 if (name.length() < 2 || name.length() > 18) {
+                    status.setForeground(EcoTheme.DANGER);
                     status.setText("Please enter a name between 2 and 18 characters.");
                     return;
                 }
-                frame.getSession().register(name);
-                status.setText(" ");
+                boolean loaded = frame.getSession().register(name);
+                game.GameSession.RegisterStatus registerStatus = frame.getSession().getRegisterStatus();
+                if (registerStatus == game.GameSession.RegisterStatus.ERROR) {
+                    status.setForeground(EcoTheme.DANGER);
+                    status.setText("Saved progress could not be read. A backup was kept; press Enter again to start fresh.");
+                    return;
+                }
+                status.setForeground(loaded ? new Color(44, 112, 66) : EcoTheme.MUTED);
+                status.setText(loaded ? "Welcome back! Your saved progress was restored."
+                        : "New profile created. Your progress will be saved automatically.");
+                if (!loaded) {
+                    frame.getSession().save();
+                }
                 frame.showScreen("menu");
             }
         };
@@ -85,15 +96,14 @@ public class RegistrationScreen extends BaseScreen {
 
     @Override
     public void onShow() {
+        status.setForeground(EcoTheme.MUTED);
+        status.setText("Enter the same name later to restore that player's progress.");
         nameField.requestFocusInWindow();
         repaint();
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
-        super.paintComponent(g0);
-        Graphics2D g = (Graphics2D) g0.create();
-
+    protected void paintDesign(Graphics2D g) {
         drawCard(g, 230, 150, 540, 350);
 
         drawTitle(g, "Create Your Eco Hero", 270, 190, EcoTheme.H1, EcoTheme.FOREST_DARK);
@@ -107,8 +117,6 @@ public class RegistrationScreen extends BaseScreen {
 
         g.setFont(EcoTheme.SMALL);
         g.setColor(EcoTheme.MUTED);
-        g.drawString("Your name and progress are stored in saves/ecoquest_save.txt when you save.", 270, 468);
-
-        g.dispose();
+        g.drawString("Progress is saved per player in your EcoQuest AppData folder.", 270, 468);
     }
 }

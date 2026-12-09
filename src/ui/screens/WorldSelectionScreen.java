@@ -55,10 +55,7 @@ public class WorldSelectionScreen extends BaseScreen {
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
-        super.paintComponent(g0);
-        Graphics2D g = (Graphics2D) g0.create();
-
+    protected void paintDesign(Graphics2D g) {
         drawTitle(g, "Choose Your Mission", 60, 84, EcoTheme.H1, EcoTheme.FOREST_DARK);
         g.setFont(EcoTheme.BODY);
         g.setColor(EcoTheme.MUTED);
@@ -69,8 +66,6 @@ public class WorldSelectionScreen extends BaseScreen {
         String progress = "Worlds unlocked: " + frame.getSession().getUnlockedLevel() + " / 4";
         FontMetrics fm = g.getFontMetrics();
         g.drawString(progress, 940 - fm.stringWidth(progress), 84);
-
-        g.dispose();
     }
 
     private class LevelCard extends JPanel {
@@ -109,9 +104,10 @@ public class WorldSelectionScreen extends BaseScreen {
             Graphics2D g = (Graphics2D) g0.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.scale(getWidth() / 420.0, getHeight() / 220.0);
 
-            int w = getWidth();
-            int h = getHeight();
+            int w = 420;
+            int h = 220;
             Color accent = LevelCatalog.accent(levelNumber);
             boolean unlocked = frame.getSession().isLevelUnlocked(levelNumber);
 
@@ -176,8 +172,6 @@ public class WorldSelectionScreen extends BaseScreen {
                 g.setColor(new Color(120, 128, 118));
                 g.drawString("Complete mission " + (levelNumber - 1) + " to unlock", 24, 206);
             }
-
-            g.dispose();
         }
 
         private List<String> wrap(String text, FontMetrics fm, int maxWidth) {

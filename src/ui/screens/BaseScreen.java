@@ -4,20 +4,34 @@ import ui.EcoQuestFrame;
 import utilities.EcoTheme;
 
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 
 /**
  * Shared scenic background and painting helpers for menu screens.
+ *
+ * <p>Screens are designed on a fixed 1000x700 canvas. The frame keeps that
+ * aspect ratio and this class scales both the painted canvas and every child
+ * component to fit the current window. That keeps the original hand-placed
+ * artwork crisp while still allowing the window to be resized and maximised.</p>
  */
 public abstract class BaseScreen extends JPanel {
+    public static final int DESIGN_WIDTH = 1000;
+    public static final int DESIGN_HEIGHT = 700;
+
+    private static final String DESIGN_BOUNDS = "ecoquest.designBounds";
+
     protected final EcoQuestFrame frame;
 
     protected BaseScreen(EcoQuestFrame frame) {
@@ -28,17 +42,92 @@ public abstract class BaseScreen extends JPanel {
     }
 
     public void onShow() {
+        revalidate();
         repaint();
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
+    protected final void paintComponent(Graphics g0) {
         super.paintComponent(g0);
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        paintScene(g, getWidth(), getHeight());
+        if (usesWindowScaling()) {
+            g.scale(getWidth() / (double) DESIGN_WIDTH, getHeight() / (double) DESIGN_HEIGHT);
+            paintScene(g, DESIGN_WIDTH, DESIGN_HEIGHT);
+        } else {
+            paintScene(g, getWidth(), getHeight());
+        }
+        paintDesign(g);
         g.dispose();
+    }
+
+    /**
+     * Painted after the shared scenery, on the 1000x700 design canvas.
+     */
+    protected void paintDesign(Graphics2D g) {
+    }
+
+    /**
+     * Some screens (for example the live gameplay panel) prefer to manage
+     * their own scaling. They can turn the design-canvas scaling off.
+     */
+    protected boolean usesWindowScaling() {
+        return true;
+    }
+
+    @Override
+    public void doLayout() {
+        super.doLayout();
+        if (!usesWindowScaling() || getWidth() <= 0 || getHeight() <= 0) return;
+        double sx = getWidth() / (double) DESIGN_WIDTH;
+        double sy = getHeight() / (double) DESIGN_HEIGHT;
+        scaleSubtree(this, sx, sy);
+    }
+
+    /**
+     * Recursively scales every child from its original design bounds. Scroll
+     * panes keep their own LAF layout so their scrollbars and viewport continue
+     * to work normally.
+     */
+    private void scaleSubtree(Container parent, double sx, double sy) {
+        Component[] children = parent.getComponents();
+        for (int i = 0; i < children.length; i++) {
+            Component child = children[i];
+            Rectangle design = (Rectangle) ((javax.swing.JComponent) child)
+                    .getClientProperty(DESIGN_BOUNDS);
+            if (design == null) {
+                Rectangle current = child.getBounds();
+                if (current.width <= 0 || current.height <= 0) continue;
+                design = new Rectangle(current);
+                ((javax.swing.JComponent) child).putClientProperty(DESIGN_BOUNDS, design);
+            }
+            int x = (int) Math.round(design.x * sx);
+            int y = (int) Math.round(design.y * sy);
+            int w = Math.max(1, (int) Math.round(design.width * sx));
+            int h = Math.max(1, (int) Math.round(design.height * sy));
+            child.setBounds(x, y, w, h);
+
+            if (child instanceof JScrollPane) {
+                continue;
+            }
+            if (child instanceof Container) {
+                scaleSubtree((Container) child, sx, sy);
+            }
+        }
+    }
+
+    /**
+     * Converts a mouse coordinate from actual window pixels to the design canvas.
+     */
+    protected int toDesignX(int x) {
+        if (getWidth() <= 0) return x;
+        return (int) Math.round(x * (double) DESIGN_WIDTH / getWidth());
+    }
+
+    protected int toDesignY(int y) {
+        if (getHeight() <= 0) return y;
+        return (int) Math.round(y * (double) DESIGN_HEIGHT / getHeight());
     }
 
     protected void paintScene(Graphics2D g, int w, int h) {

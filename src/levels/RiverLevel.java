@@ -3,6 +3,7 @@ package levels;
 import missions.MissionState;
 import objects.CollectibleItem;
 import objects.DepositStation;
+import objects.WasteCategory;
 import player.Inventory;
 import world.GameMap;
 import world.TileType;
@@ -43,17 +44,23 @@ public class RiverLevel extends EnvironmentLevel {
         map.setSpawn(2 * GameMap.TILE_SIZE, 6 * GameMap.TILE_SIZE);
 
         // stations
-        map.addObject(new DepositStation("bin1", "River Recycling Bin", "recycle", "trash", "deposit_trash", 10 * 40, 6 * 40));
-        map.addObject(new DepositStation("bin2", "Plastic Sorting Bin", "recycle", "plastic", "deposit_plastic", 33 * 40, 6 * 40));
+        WasteCategory trashCategory = WasteCategory.TRASH;
+        WasteCategory plasticCategory = WasteCategory.PLASTIC;
+        map.addObject(new DepositStation("bin1", trashCategory.getDisplayName() + " Bin", "recycle",
+                trashCategory.getItemId(), trashCategory.getObjectiveId(), 10 * 40, 6 * 40));
+        map.addObject(new DepositStation("bin2", plasticCategory.getDisplayName() + " Bin", "recycle",
+                plasticCategory.getItemId(), plasticCategory.getObjectiveId(), 33 * 40, 6 * 40));
 
         // collectibles (trash/plastic)
         int[][] trash = {{4,7},{6,10},{12,6},{14,7},{16,5},{24,6},{27,8},{35,10},{37,7},{11,20}};
         for (int i = 0; i < trash.length; i++) {
-            map.addObject(new CollectibleItem("trash", "trash", "River Trash", trash[i][0] * 40 + 6, trash[i][1] * 40 + 6, 1, 10, 1));
+            map.addObject(new CollectibleItem(trashCategory.getItemId(), trashCategory.getItemId(),
+                    trashCategory.getDisplayName(), trash[i][0] * 40 + 6, trash[i][1] * 40 + 6, 1, 10, 1));
         }
         int[][] plastic = {{5,22},{7,24},{13,24},{20,22},{25,24},{29,22},{34,24},{36,21}};
         for (int i = 0; i < plastic.length; i++) {
-            map.addObject(new CollectibleItem("plastic", "plastic", "Plastic Waste", plastic[i][0] * 40 + 6, plastic[i][1] * 40 + 6, 1, 12, 1));
+            map.addObject(new CollectibleItem(plasticCategory.getItemId(), plasticCategory.getItemId(),
+                    plasticCategory.getDisplayName(), plastic[i][0] * 40 + 6, plastic[i][1] * 40 + 6, 1, 12, 1));
         }
         // cleaning tool (bonus)
         map.addObject(new CollectibleItem("tool", "tool", "Cleaning Tool", 20 * 40 + 6, 20 * 40 + 6, 1, 20, 0));
@@ -62,15 +69,18 @@ public class RiverLevel extends EnvironmentLevel {
 
     @Override
     public void setupMission(MissionState mission) {
-        mission.addObjective(objective("deposit_trash", "Deposit river trash at recycling bin", 6, false));
-        mission.addObjective(objective("deposit_plastic", "Sort and deposit plastic waste", 5, false));
+        mission.addObjective(objective(WasteCategory.TRASH.getObjectiveId(),
+                "Deposit river trash at recycling bin", 6, false));
+        mission.addObjective(objective(WasteCategory.PLASTIC.getObjectiveId(),
+                "Sort and deposit plastic waste", 5, false));
         mission.addObjective(objective("tool_bonus", "Collect the cleaning tool (bonus)", 1, true));
     }
 
     @Override
     public boolean handleCollect(CollectibleItem item, MissionState mission, Inventory inventory) {
         String id = item.getItemId();
-        if ("trash".equals(id) || "plastic".equals(id) || "tool".equals(id)) {
+        if (WasteCategory.TRASH.getItemId().equals(id)
+                || WasteCategory.PLASTIC.getItemId().equals(id) || "tool".equals(id)) {
             if (!inventory.addItem(id, item.getItemName(), item.getAmount())) {
                 mission.setMessage("Inventory full! Deposit items at a station before collecting more.");
                 return true;

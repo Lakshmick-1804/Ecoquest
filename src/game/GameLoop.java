@@ -38,4 +38,8 @@ public class GameLoop {
         frameTimer.stop();
         secondTimer.stop();
     }
+
+    public boolean isRunning() {
+        return frameTimer.isRunning() && secondTimer.isRunning();
+    }
 }

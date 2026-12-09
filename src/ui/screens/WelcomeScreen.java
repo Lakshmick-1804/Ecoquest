@@ -7,7 +7,6 @@ import utilities.EcoTheme;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -43,10 +42,7 @@ public class WelcomeScreen extends BaseScreen {
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
-        super.paintComponent(g0);
-        Graphics2D g = (Graphics2D) g0.create();
-
+    protected void paintDesign(Graphics2D g) {
         drawTitle(g, "EcoQuest", 78, 190, new Font("Georgia", Font.BOLD, 78), new Color(30, 84, 52));
         g.setFont(new Font("Georgia", Font.ITALIC, 22));
         g.setColor(new Color(46, 92, 58));
@@ -78,8 +74,8 @@ public class WelcomeScreen extends BaseScreen {
         g.setColor(EcoTheme.MUTED);
         g.drawString("Four unique environments await:", x + 30, y + 82);
 
-        String[] names = {"River Rescue", "Forest Guardian", "Plastic-Free Planet", "Water Warriors"};
-        String[] icons = {"≈", "♣", "☀", "◈"};
+        String[] names = {"River Rescue", "Forest Guardian", "Coastal Guardians", "Energy Guardians"};
+        String[] icons = {"≈", "♣", "◌", "\u2666"};
         Color[] colors = {new Color(70, 142, 196), new Color(68, 150, 92), new Color(210, 168, 74), new Color(64, 170, 184)};
         for (int i = 0; i < names.length; i++) {
             int rowY = y + 120 + i * 62;
@@ -102,7 +98,5 @@ public class WelcomeScreen extends BaseScreen {
         g.setFont(new Font("Segoe UI", Font.BOLD, 14));
         g.drawString("Earn eco-points, unlock achievements,", x + 42, y + 406);
         g.drawString("and become an Eco Champion.", x + 42, y + 428);
-
-        g.dispose();
     }
 }
